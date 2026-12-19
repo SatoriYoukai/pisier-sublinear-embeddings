@@ -1,0 +1,765 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=30mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Siyuan Li},pdftitle={Complete embeddings of row and column sums at every sublinear power}}
+\setlength{\emergencystretch}{1.8em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cb}{\mathrm{cb}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\title{Complete embeddings of row and column sums\\at every sublinear power}
+\author{Siyuan Li}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+For every $0<\alpha<1$, every positive integer $n$ and every
+$1\le q<2$, the operator space $R_{q,k}+C_{q,k}$ with
+$k=\lfloor n^\alpha\rfloor$ embeds completely isomorphically in
+$\ell_q^n$ with distortion bounded in terms of $\alpha$ alone.
+This answers the power-exponent question following Theorem~1.13
+of Pisier's paper on non-commutative Khintchine inequalities.
+We construct a scalar system that works for rectangular matrix
+coefficients of all sizes. Local fourth moments detect energy at
+small singular values. Sparse signed convolutions reduce the
+upper cutoff for the remaining singular values. A trace-norm
+estimate and a dyadic lifting argument then give the complete
+embeddings, including the endpoint $q=1$.
+The question of dimension proportional to $n$ remains open here.
+\end{abstract}
+
+\section{The dimension problem}
+
+All spaces are complex. We use the natural operator space structures
+on the Schatten classes $S_q$ and on $\ell_q^n$ with counting measure.
+Let $R_{q,k}$ and $C_{q,k}$ be spanned in $S_q$ by the first $k$
+matrix units in the first row and column, respectively. With the
+convention of \cite[pp.~13--14]{P}, write
+\[
+ E_{q,k}=R_{q,k}+C_{q,k}
+   =(R_{q,k}\oplus_\infty C_{q,k})/
+   \{(v,-v^{\mathsf T}):v\in R_{q,k}\}.
+\]
+Here the transpose is complex linear. At each matrix level the
+direct sum has the maximum norm, and we take the corresponding
+quotient norm. Addition of the two coordinate vectors identifies
+the quotient linearly with $\C^k$. For a linear injection $u$,
+its complete distortion is $\|u\|_{\cb}\|u^{-1}\|_{\cb}$, with
+the induced structure on the image. Each cb norm is the supremum
+of the operator norms of all matrix amplifications.
+
+Using Fourier sets of Harcharras \cite{H}, Pisier
+\cite[Theorem~1.13]{P} obtained dimension $\lfloor\sqrt n\rfloor$.
+He asked whether one could replace $1/2$ by any fixed exponent
+strictly below one, and whether one could reach a fixed positive
+proportion. We answer the first of these two questions.
+
+\begin{theorem}\label{thm:main}
+Fix $0<\alpha<1$. For every $n\ge1$ and $1\le q<2$ there exists
+a linear embedding
+\[
+ E_{q,\lfloor n^\alpha\rfloor}\longrightarrow\ell_q^n
+\]
+of complete distortion at most $C_\alpha<\infty$.
+\end{theorem}
+
+A single global fourth-moment estimate cannot give the required
+dimensions. Indeed, for $k$ orthonormal functions on a uniform set
+of $M$ points, some row of their value matrix has squared Euclidean
+norm at least $k$. A unit vector of coefficients aligned with that
+row gives fourth moment at least $k^2/M$. We use fourth moments
+only for local combinations of matrices whose singular values
+have been cut off at a scale set by the size of the combination.
+For an earlier use of fourth moments and truncation in the
+Rademacher quotient problem, see Haagerup and Musat
+\cite[proof of Proposition~2.12]{HM}.
+
+For a scalar matrix $F$ with $k$ columns, write
+$(FX)_s=\sum_i F_{si}X_i$. We call $F$ normalized if its columns
+are orthonormal for the uniform probability measure on its rows.
+For a tuple of $D\times E$ complex matrices define
+\[
+ A_X=\Big(\sum_i X_iX_i^*\Big)^{1/2},\qquad
+ B_X=\Big(\sum_i X_i^*X_i\Big)^{1/2}.
+\]
+The trace $\Tr$ is unnormalized. The key estimate for a normalized
+matrix $F$ is
+\begin{equation}\label{eq:R}
+ A_X=I_D,\quad B_X\le I_E
+ \quad\Longrightarrow\quad \E_s\Tr|(FX)_s|\ge cD
+ \qquad(D,E\ge1).
+\end{equation}
+The same $F$ and $c$ must work for all $D,E$. Section~\ref{sec:array}
+constructs such matrices on $O_r(k^{1+3/r}\log(2k)^{r+1})$ points
+for each fixed positive integer $r$. Section~\ref{sec:transfer}
+explains why \eqref{eq:R} suffices for all $q$ in the theorem.
+
+\section{Sparse scalar convolutions}\label{sec:conv}
+
+Coordinate arrays in this section have the mean square norm. For
+a rectangular matrix acting on arrays, the domain and range each
+use their own uniform probability measure.
+
+\begin{lemma}\label{lem:convolution}
+Let $r,k,b\ge1$ be integers with $b\le k$, and let $\eps>0$.
+There is an integer $1\le C\le D_{r,\eps}\log(2k)$ with the
+following property. For each $N=kC^t$, $0\le t\le r$, there is a
+real $CN$ by $N$ matrix $U$ having exactly $b$ nonzero entries
+per row, each equal to $\pm b^{-1/2}$, such that
+\begin{equation}\label{eq:U}
+ \tfrac12\|f\|_2^2\le\|Uf\|_2^2\le 2\|f\|_2^2 .
+\end{equation}
+The matrix $P$ with $P_{ji}=|U_{ji}|^2$ preserves constants and
+means, and
+\begin{equation}\label{eq:P}
+ \|Pf\|_2^2\le(1+\eps)b^{-1}\|f\|_2^2\qquad(\E f=0).
+\end{equation}
+Both estimates hold also for Hilbert-space-valued arrays.
+\end{lemma}
+
+\begin{proof}
+Take $C$ independent uniform subsets $S_a$ of size $b$ in the cyclic
+group of order $N$. Use independent symmetric signs $\eta_{aj}$
+for the selected elements. Put
+\[
+ (Uf)(a,x)=b^{-1/2}\sum_{j\in S_a}\eta_{aj}f(x+j),\qquad
+ (Pf)(a,x)=b^{-1}\sum_{j\in S_a}f(x+j).
+\]
+The two preservation properties are immediate. Distinct characters
+have orthogonal images even for each fixed $a$. For a character
+$\chi$, the squared norms of its images are the averages over $a$
+of $Z_a$ and $W_a/b$, respectively, where
+\[
+ Z_a=b^{-1}\Big|\sum_{j\in S_a}\eta_{aj}\chi(j)\Big|^2,\qquad
+ W_a=b^{-1}\Big|\sum_{j\in S_a}\chi(j)\Big|^2.
+\]
+We have $\E Z_a=1$. We need $W_a$ only for nontrivial $\chi$,
+when $N\ge2$. Expanding the square and averaging over ordered
+distinct pairs gives $\E W_a=1-(b-1)/(N-1)\le1$.
+
+In either case, for the variable $X=Z_a$ or $W_a$ under consideration,
+\[
+ \Pr\{X>u\}\le4e^{-u/16}\qquad (u\ge0).
+\]
+For the signed sum condition on the subset. For the unsigned sum
+with $b<N$, reveal a uniform ordered sample without replacement.
+For either real or imaginary part, the increment at reveal $j$ of
+the conditional expectation of the final sum is the new value minus
+the previously remaining population mean, times $(N-b)/(N-j)$.
+In both models the differences have absolute value at most $2$ and
+the sums are centered. By convexity, the exponential moment of a
+centered variable in $[-2,2]$ at $z\in\mathbb R$ is at most
+$\cosh(2z)\le e^{2z^2}$. Iterating the conditional bound and using
+exponential Markov gives two-sided tail $2e^{-v^2/(8b)}$ at $v$.
+Take $v=\sqrt{bu/2}$ for the two components. When $b=N$ the
+unsigned sum for nontrivial $\chi$ is zero.
+
+Integration and Jensen's inequality give
+$\E|X-\E X|^p\le4\cdot32^p p!$ for integers $p\ge2$.
+For $|z|\le1/64$ the exponential series therefore yields
+$\E\exp(z(X-\E X))\le\exp(8192z^2)$.
+At $x=\min(1/2,\eps)$ apply exponential Markov with parameters
+$\pm x/16384$ to the sum of $C$ centered independent copies.
+The probability that the mean deviates by more than $x$ is at
+most $2e^{-Cx^2/32768}$. A union bound over the two tests and
+all frequencies gives failure probability at most $4Ne^{-\lambda C}$
+where $\lambda=x^2/32768$.
+
+Set $D=(32(r+1)/\lambda)^2$, $C=\lceil D\log(2k)\rceil$ and
+$D_{r,\eps}=D+2$. Since $C\ge D/2$ and $\log C\le\sqrt C$,
+\[
+ \log(4N)\le 2\log(2k)+r\log C\le 2C/D+r\sqrt C<\lambda C.
+\]
+Hence for this same $C$ one can make a successful choice separately
+at each required size. This proves the scalar assertions by Fourier
+orthogonality. Summing in an orthonormal basis gives the Hilbert
+space case.
+\end{proof}
+
+\section{A scalar system for all matrix sizes}\label{sec:array}
+
+\begin{proposition}\label{prop:array}
+For every integer $r\ge1$ and every $k\ge1$ there is a normalized
+matrix $F$ with $k$ columns and at most
+\[
+ 64(r+1)k^{1+3/r}\big[D_{r,\eps}\log(2k)\big]^{r+1}
+\]
+rows satisfying \eqref{eq:R} with $c=h_r>0$. The parameters
+$\eps$ and $h_r$ depend only on $r$ and are specified below.
+\end{proposition}
+
+Fix $k,r$, and take
+\begin{align*}
+ b&=\lceil k^{1/r}\rceil,&\Gamma&=2^r,&
+ e_*&=\frac{1}{(r+1)\Gamma^2},&
+ \sigma&=\frac{\sqrt{e_*}}{100\Gamma^2},\\
+ \eps&=\frac{\sigma^4}{2\Gamma},&
+ K&=\frac{2\Gamma}{\sigma^2},&
+ L&=K\sqrt b .
+\end{align*}
+Define
+\begin{equation}\label{eq:h}
+ J=2\big[\Gamma^2+(1+\eps)K^2\Gamma\big],\qquad
+ h_r=\frac{\sigma^4}{\sqrt{r+1}\sqrt{J\Gamma}}.
+\end{equation}
+With $C$ from Lemma~\ref{lem:convolution}, put $N_t=kC^t$.
+For $0\le t\le r$ fix a choice $U_t,P_t$ of those matrices
+from length $N_t$ to length $N_{t+1}$.
+
+In this section set $\tau=\Tr/D$ even for matrices of sizes
+other than $D$, where $D$ denotes the row dimension in
+\eqref{eq:R}. For a matrix array $X=(X_i)$ use
+\[
+ \|X\|_p=(\E_i\tau |X_i|^p)^{1/p}
+\]
+with uniform average over the current index set. This common trace
+factor preserves the usual Schatten H\"older inequalities.
+We write $\|\cdot\|_{\op}$ for the ordinary operator norm.
+Our two local estimates will be applied to $D\times E$ matrix
+arrays satisfying
+\begin{equation}\label{eq:cov}
+ \E_i X_iX_i^*\le\Gamma I_D,\qquad
+ \E_i X_i^*X_i\le\Gamma I_E .
+\end{equation}
+In particular $\|X\|_2^2\le\Gamma$. These bounds persist if
+singular values are reduced with the same singular vectors.
+
+\subsection{Energy below the cutoff}
+
+At a fixed layer abbreviate $U=U_t$, $P=P_t$. Write
+$S_j=\{i:U_{ji}\ne0\}$ and order its elements as $i(j,a)$,
+$1\le a\le b$. For $z$ uniform on $\mathbb Z/(8b^3)$ let
+\[
+ \chi_a(z)=\exp\big(2\pi\mathrm i(a+2ba^2)z/(8b^3)\big),\qquad
+ (F_t X)_{j,z}=b^{-1/2}\sum_{a=1}^b\chi_a(z)X_{i(j,a)}.
+\]
+The frequencies are distinct and their pair sums agree modulo
+$8b^3$ only for equal unordered pairs with multiplicities.
+Indeed each sum is at most $2b+4b^3<8b^3$, so equality holds over
+the integers. Reducing modulo $2b$ gives equality of the index
+sums, since their difference has absolute value less than $2b$.
+The sums of squares agree as well, proving the assertion.
+Orthogonality of the characters and preservation of means by $P$
+show that $F_t$ preserves the mean square norm and its inner product.
+
+\begin{lemma}\label{lem:small}
+Let $X$ satisfy \eqref{eq:cov}. Obtain $Y_i$ by reducing singular
+values of $X_i$ with the same singular vectors, leaving every value
+in $[0,L]$. If $\lambda=\|Y\|_2^2$, then
+\[
+ \|F_tY\|_4^4\le J,\qquad \|F_t X\|_1\ge\lambda^2/\sqrt{J\Gamma}.
+\]
+\end{lemma}
+\begin{proof}
+Put $A_i=Y_i^*Y_i$ and $B_i=Y_iY_i^*$. The two possible pairings
+in the character average yield
+\[
+ \|F_tY\|_4^4\le
+ \E_j\tau\big((P A)_j^2\big)+\E_j\tau\big((P B)_j^2\big).
+\]
+The terms with all indices equal have been counted twice on the
+right and are nonnegative. By \eqref{eq:cov} the means of $A_i$
+and $B_i$ have operator norm at most $\Gamma$ and equal
+$\tau$-trace at most $\Gamma$. Subtracting the mean, using
+\eqref{eq:P} and $A_i^2\le L^2 A_i$, we get
+\[
+ \E_j\tau\big((P A)_j^2\big)
+ \le \tau\big((\E_i A_i)^2\big)+
+       \frac{1+\eps}{b}\E_i\tau(A_i^2)
+ \le\Gamma^2+(1+\eps)K^2\Gamma.
+\]
+The bound for $B$ is identical. Finally, alignment of singular
+vectors, preservation of the inner product, H\"older's inequality
+and interpolation give
+\begin{align*}
+ \lambda
+ &\le \operatorname{Re}\E_i\tau(Y_i^* X_i)
+ \le \|F_tY\|_4\,\|F_tX\|_{4/3}\\
+ &\le J^{1/4}\|F_t X\|_1^{1/2}\|F_t X\|_2^{1/2}.
+\end{align*}
+Since $\|F_t X\|_2\le\sqrt\Gamma$, the conclusion follows.
+\end{proof}
+
+\subsection{Reducing the upper cutoff}
+
+Given a common positive approximation to two Gram matrices,
+the next estimate converts Hilbert--Schmidt error into a cutoff on
+their product. Write $\|Z\|_{\mathrm F}^2=\Tr Z^*Z$.
+
+\begin{lemma}\label{lem:product}
+Suppose $A,B$ have the same number of columns, $0\le D'\le H I$,
+and $e_A=\|A^*A-D'\|_{\mathrm F}$, $e_B=\|B^*B-D'\|_{\mathrm F}$.
+There is a matrix $W$ with
+\[
+ \|W\|_{\op}\le 2H,\qquad
+ \|AB^*-W\|_{\mathrm F}^2\le 2(e_A^2+e_B^2).
+\]
+\end{lemma}
+\begin{proof}
+Let $P_0$ be the left singular projection of $AB^*$ at singular
+values greater than $2H$, and put $W=(I-P_0)AB^*$.
+Write $p=\rank P_0$, $R=A^*P_0A$, $u=\|R\|_{\mathrm F}$ and
+$a=H\sqrt p$. Then $0\le R\le A^*A$, $\Tr R\le\sqrt p\,u$,
+so
+\[
+ u^2\le\Tr(R A^*A)\le u(a+e_A).
+\]
+Thus $u\le a+e_A$, including the case $u=0$. The squared error
+$T=\|P_0 AB^*\|_{\mathrm F}^2$ satisfies
+\[
+ 4a^2\le T=\Tr(R B^*B)\le u(a+e_B)
+ \le(a+e_A)(a+e_B)\le 2a^2+e_A^2+e_B^2.
+\]
+Subtracting $T/2$ gives the result.
+\end{proof}
+
+\begin{lemma}[Sparse mixing]\label{lem:large}
+Let $Z$ satisfy \eqref{eq:cov}, with each nonzero singular value
+in $[L,H]$. There is an array $W$ satisfying
+\begin{equation}\label{eq:large}
+ \max_j\|W_j\|_{\op}\le 2H/\sqrt b,\qquad
+ \|UZ-W\|_2^2\le 4\Delta,\qquad
+ \Delta=b(\Gamma/L)^2+\eps\Gamma.
+\end{equation}
+Here $H\ge0$, and the claim includes an empty interval. In this
+lemma only the support sizes and phases of $U$, the preservation
+properties of $P$ and \eqref{eq:P} are needed.
+\end{lemma}
+\begin{proof}
+Set $R_i=|Z_i^*|$, $Q_i=|Z_i|$. Since $R_i\le R_i^2/L$, the
+mean of $R_i$ has operator norm and $\tau$-trace at most
+$\Gamma/L$. Both bounds hold for $Q_i$ too, since
+$\tau(Q_i^2)=\tau(R_i^2)$ and \eqref{eq:cov} controls both sides.
+By \eqref{eq:P} applied after subtracting the mean,
+\begin{align}
+ \E_j\sum_{\substack{i,l\in S_j\\ i\ne l}}\tau(R_iR_l)
+ &=b^2\E_j\tau\big((P R)_j^2\big)-b\E_i\tau(R_i^2)\notag\\
+ &\le b^2\Gamma^2/L^2+\eps b\,\E_i\tau(R_i^2)
+ \le b\Delta .\label{eq:cross}
+\end{align}
+The subtraction in the first line is exact because $P$ preserves
+means. The same calculation applies to the $Q_i$.
+
+Write $Z_i=u_i D_i v_i^*$ by singular value decomposition, with
+$D_i$ nonnegative diagonal of size $\min(D,E)$ and $u_i,v_i$
+isometries. For each $j$ concatenate horizontally in the order
+chosen on $S_j$ to form
+\[
+ A_j=[\,\sqrt b\,U_{ji}u_i D_i^{1/2}\,]_{i\in S_j},\qquad
+ B_j=[\,v_i D_i^{1/2}\,]_{i\in S_j},\qquad
+ D'_j=\diag_{i\in S_j}D_i .
+\]
+Thus $(UZ)_j=b^{-1/2}A_j B_j^*$ and $0\le D'_j\le H I$.
+In $A_j^*A_j-D'_j$ the diagonal blocks vanish. For $i\ne l$,
+the squared Frobenius norm of block $(i,l)$ is $\Tr(R_iR_l)$,
+since the phases have modulus one. The corresponding quantity for
+$B_j^*B_j-D'_j$ is $\Tr(Q_iQ_l)$. By \eqref{eq:cross} each mean
+squared Frobenius error is at most $Db\Delta$.
+Apply Lemma~\ref{lem:product} at each $j$, divide the resulting
+matrix by $\sqrt b$ and average the squared errors with trace
+factor $1/D$. This proves \eqref{eq:large}.
+\end{proof}
+
+\subsection{Iteration and normalization}
+
+\begin{proof}[Proof of Proposition~\ref{prop:array}]
+Set $T_0=I_k$, $T_{t+1}=U_tT_t$. Use the $r+1$ arrays $F_t T_t$
+with equal total weight for each layer. Concretely, at layer $t$
+replicate every row exactly $C^{r-t}$ times, so that the total
+number of rows is
+\[
+ M=8b^3(r+1)N_{r+1}.
+\]
+Let $A$ be the matrix of the replicated rows multiplied by
+$\sqrt k$. For $S=M^{-1} A^*A$ we have
+\begin{equation}\label{eq:S}
+ \frac{1}{r+1}I_k\le S\le \Gamma I_k .
+\end{equation}
+Indeed, $F_t$ is an isometry for mean square norms,
+\eqref{eq:U} gives the upper bound, and the term $t=0$ alone
+gives the lower bound. The factor $\sqrt k$ converts the mean
+square input norm to the Euclidean norm on $\C^k$. Thus
+$F=A S^{-1/2}$ is normalized. Since $b\le2k^{1/r}$, the bound
+on $M$ follows from Lemma~\ref{lem:convolution}.
+
+Let $y$ satisfy $A_y=I_D$ and $B_y\le I_E$. Define
+\[
+ X^{(0)}=\sqrt{k/(r+1)}\,S^{-1/2}y,\qquad
+ X^{(t)}=T_t X^{(0)} \quad (0\le t\le r),
+\]
+where scalar matrices act on the tuple index. By \eqref{eq:S},
+\eqref{eq:cov} holds initially with constant $1$ in place of
+$\Gamma$. To see this apply the Euclidean upper bound to the
+arrays $y_i v$ and $y_i^*w$ for any vectors $v,w$, using the
+conjugate scalar matrix on the latter array. Also
+$\|X^{(0)}\|_2^2\ge1/((r+1)\Gamma)$ since
+$\sum_i\tau y_i y_i^*=1$. By \eqref{eq:U}, at each layer
+\eqref{eq:cov} holds with $\Gamma$ and
+$\|X^{(t)}\|_2^2\ge e_*$. Initially every operator norm is
+at most $\sqrt k$ by the upper bound on the average of
+$X^{(0)}_i(X^{(0)}_i)^*$.
+
+Set $H_t=2^t\sqrt k\,b^{-t/2}$. At level $t$ replace each singular
+value $s$ of $X^{(t)}$ by $\min(s,H_t)$, obtaining $V^{(t)}$.
+Let $a_t=\|X^{(t)}-V^{(t)}\|_2$. This is the minimum distance to
+arrays whose operator norms are at most $H_t$. In singular vector
+coordinates every competitor has diagonal entries of modulus at
+most $H_t$, so the diagonal alone gives this lower bound on the
+squared distance. Split $V^{(t)}=Y^{(t)}+Z^{(t)}$ according as
+its singular values are at most $L$ or greater than $L$.
+Both parts satisfy \eqref{eq:cov}.
+
+Suppose $\|Y^{(t)}\|_2<\sigma$ for $0\le t<r$.
+In Lemma~\ref{lem:large} we have
+$\Delta=\Gamma^2/K^2+\eps\Gamma\le\sigma^4$.
+Apply it to $Z^{(t)}$ at $H=H_t$. Since
+$H_{t+1}=2H_t/\sqrt b$, the minimizing property and \eqref{eq:U}
+give
+\[
+ a_{t+1}\le\sqrt2(a_t+\sigma)+2\sigma^2
+ \le 2a_t+6\Gamma\sigma .
+\]
+As $a_0=0$, we obtain
+$a_r\le 6\Gamma(2^r-1)\sigma<\sqrt{e_*}/2$.
+But $b^r\ge k$ gives $H_r\le\Gamma<L$. Thus
+$Y^{(r)}=V^{(r)}$ and
+$\|Y^{(r)}\|_2\ge\sqrt{e_*}-a_r\ge\sigma$.
+Consequently some layer $0\le t\le r$ always has
+$\|Y^{(t)}\|_2^2\ge\sigma^2$.
+
+At this layer Lemma~\ref{lem:small} gives
+$\|F_t X^{(t)}\|_1\ge\sigma^4/\sqrt{J\Gamma}$.
+The array $Fy$ includes \emph{every} layer, with values
+$\sqrt{r+1}\,F_t X^{(t)}$ and equal total weights. Its mean
+trace norm divided by $D$ is at least $h_r$ as in \eqref{eq:h}.
+Thus \eqref{eq:R} holds with one fixed scalar matrix for all tuples.
+\end{proof}
+
+\section{From the trace estimate to complete embeddings}
+\label{sec:transfer}
+
+We return to ordinary unnormalized Schatten norms, writing
+$\|T\|_q$ for the $\ell_q$ norm of the singular values of $T$,
+and $\|T\|_\infty=\|T\|_{\op}$. The dimension letters in this
+section are independent of the construction.
+
+\begin{proposition}\label{prop:transfer}
+Let $F$ have $M$ rows, $F^*F=MI_k$, and suppose \eqref{eq:R}
+holds with $0<c\le1$. Write $L_0=16/c^2$ and
+$\kappa=c^3/(1024L_0^2)$. For every $1\le q<2$ the map
+$u_q(x)=M^{-1/q}Fx$ from $E_{q,k}$ to $\ell_q^M$ satisfies
+\[
+ \|u_q\|_{\cb}\le 2,\qquad
+ \|u_q^{-1}\|_{\cb}\le
+ \begin{cases}
+  \kappa^{-1} & q=1,\\
+  8\,2^{1/p}\kappa^{-1}&1<q<2,\quad 1/p+1/q=1.
+ \end{cases}
+\]
+\end{proposition}
+
+\subsection{The matrix norm test}
+
+For $d\times d$ matrix coefficients let
+\[
+ K_q(X)=\inf_{X=V+W}\big(\|A_V\|_q+\|B_W\|_q\big),\qquad
+ H_p(Z)=\max(\|A_Z\|_p,\|B_Z\|_p),
+\]
+where $1/p+1/q=1$. Under the pairing
+$\langle Z,X\rangle=\sum_i\Tr Z_i^*X_i$ the dual of $K_q$ is
+$H_p$. Indeed each component has the corresponding dual norm by
+rectangular Schatten duality, and a functional is contractive on
+the sum exactly when it is contractive on both components.
+
+Write $S_q^d[G]$ for the vector-valued Schatten space. We use
+the matrix-unit identification, the cb norm test by $S_q^d[-]$
+uniformly in $d$, preservation of complete isometries and
+complete quotients, and the Fubini identification. See
+\cite[Theorems~1.4.2, 1.4.3 and 1.4.5]{CDG} and
+\cite[Sec.~9.5]{Book}. At $q=1$ we use entrywise duality for $S_1$,
+equivalently the opposite predual with trace pairing. Thus
+$R_1=C$ and $C_1=R$ in the canonical bases
+\cite[Sec.~9, p.~1410]{P14}. The natural $\ell_q^M$ is the diagonal
+subspace of $S_q^M$ by interpolation of the diagonal inclusion
+and projection, complete contractions at $\infty$ and $1$ by
+diagonal unitary averaging and duality.
+
+By preservation of complete isometries and Fubini, the
+$S_q^d[-]$ norms for the diagonal, row and column spaces are the
+ordinary Schatten norms of a block diagonal, block row and block
+column matrix, respectively. For the last two these are precisely
+$\|A_X\|_q$ and $\|B_X\|_q$. If $\mathcal E_q(X)$ denotes the
+norm in $S_q^d[E_{q,k}]$, then
+\begin{equation}\label{eq:equiv}
+ \tfrac12 K_q(X)\le\mathcal E_q(X)\le K_q(X).
+\end{equation}
+Indeed, preservation of complete quotients allows us to take the
+infimum over lifts $(V,W)$ with $V+W=X$. The two coordinate
+projections of the direct sum are complete contractions, giving
+the lower estimate by the maximum of the two component norms.
+The two inclusions are complete contractions, giving the upper
+estimate by their sum. This argument requires no formula for the
+norm of $S_q^d[-]$ on an $\ell_\infty$ direct sum.
+
+The norm after applying $u_q$ entrywise is
+\[
+ \|FX\|_{L_q(S_q)}=\big(\E_s\|(FX)_s\|_q^q\big)^{1/q}.
+\]
+Since $\E_s(FX)_s(FX)_s^*=A_X^2$ and
+$\E_s(FX)_s^*(FX)_s=B_X^2$, concavity of the trace of the
+$q/2$ power gives an upper bound by
+$\min(\|A_X\|_q,\|B_X\|_q)$. For this concavity, diagonalize the
+mean and apply scalar Jensen to its diagonal entries, then again
+to each summand in its own spectral decomposition. Applying the
+two bounds separately to $X=V+W$ and taking the infimum gives
+\[
+ \|FX\|_{L_q(S_q)}\le K_q(X)\le2\mathcal E_q(X).
+\]
+The cb norm test gives the forward bound. Injectivity follows
+from normalization. The induced norms on the image are preserved
+by $S_q^d[-]$, so it remains to bound $K_q(X)$ by a multiple of
+$\|FX\|_{L_q(S_q)}$ for every $d$.
+
+\subsection{The endpoint}
+
+We prove
+\begin{equation}\label{eq:end}
+ \kappa K_1(Z)\le \E_s\|(FZ)_s\|_1 .
+\end{equation}
+We recall the finite-dimensional case of Cadilhac's optimal
+factorization \cite[Theorem~4.2 and its proof]{Cad}. We give the
+argument to specify the support identities used below.
+
+For a nonzero tuple $Z$ choose a minimizing decomposition $Z=U+V$
+for $K_1$ and a norming tuple $X$ with
+$H_\infty(X)\le1$ and
+$\operatorname{Re}\langle X,Z\rangle=K_1(Z)$.
+Both optimizers exist in finite dimensions. Put $A=A_U$, $B=B_V$.
+Then
+\begin{equation}\label{eq:optimal}
+ Z_i=AX_i+X_iB,\quad A_X^2A=A,\quad B_X^2B=B,\quad
+ \Tr A+\Tr B=K_1(Z).
+\end{equation}
+Indeed, the trace-duality bounds are equalities separately for
+the two summands. Write the block row of $U$ as $AJ$ with
+$JJ^*=\operatorname{supp} A$, and let $T$ be the block row of
+$X$. Equality $\operatorname{Re}\Tr AJT^*=\Tr A$ forces
+$J^*e=T^*e$ for each unit eigenvector $e$ of $A$ at a positive
+eigenvalue. Both vectors have norm at most one and the real part
+of their inner product is one. Thus $AT=AJ$ and $TT^*A=A$ by
+positivity of $I-TT^*$. The column assertion follows by adjoints.
+We may suppose $\Tr A\ge\Tr B$ by applying the argument to the
+adjoints and the conjugate scalar system. The latter has the same
+constant in \eqref{eq:R} by entrywise conjugation.
+
+For $u>0$ write
+\[
+ P=\ind_{[u,L_0u]}(A),\qquad Q=\ind_{[0,L_0u]}(B),\qquad
+ l=\rank P,\qquad h=\rank(I-Q).
+\]
+Put $Y_s=(FX)_s$, $W_s=P Y_s Q$. For $l>0$ apply \eqref{eq:R}
+to $PX$ with range viewed as $\C^l$. This is where rectangular
+matrices enter. Indeed, $P A_X^2 P=P$ by \eqref{eq:optimal} and
+$\sum_i X_i^*P X_i\le I$. Parseval gives $\E_s\|P Y_s\|_2^2=l$.
+The discarded term $P Y_s(I-Q)$ has rank at most $h$, so
+Cauchy--Schwarz gives
+\[
+ \E_s\|W_s\|_1\ge cl-\sqrt{hl},\qquad \E_s\|W_s\|_2^2\le l .
+\]
+The inequalities also hold for $l=0$. Call $u$ good if
+$h\le c^2l/4$. The compression $M_s=P(FZ)_sQ=AW_s+W_sB$ satisfies
+\[
+ \|M_s\|_1\ge\Tr A|W_s^*|+\Tr B|W_s|\ge u\|W_s\|_1,\qquad
+ \E_s\|M_s\|_2^2\le4L_0^2u^2l .
+\]
+The first inequality tests against the partial isometry in the
+polar decomposition of $W_s$. The last uses the spectral upper
+cutoffs on both sides.
+
+Let $N(D,v)$ count singular values of $D$ strictly exceeding $v$.
+On good levels split the singular values of $M_s$ at $cu/4$.
+By Cauchy--Schwarz and monotonicity under compression,
+\[
+ \tfrac12 cul\le \E_s\|M_s\|_1
+ \le \tfrac14 cul+2L_0u\sqrt{l\,\E_sN((FZ)_s,cu/4)}.
+\]
+Thus $\E_sN((FZ)_s,cu/4)\ge c^2l/(64L_0^2)$, also for $l=0$.
+As $l<4h/c^2$ on the other levels, integrating the ranks gives
+\[
+ \int_{\rm good}l\,du\ge
+ (1-1/L_0)\Tr A-\frac{4}{c^2L_0}\Tr B
+ \ge \tfrac12\Tr A\ge K_1(Z)/4.
+\]
+Now $\|D\|_1=\int_0^\infty N(D,v)\,dv$, which proves \eqref{eq:end}
+with the asserted $\kappa$.
+
+\subsection{Dyadic lifting}
+
+For orthonormal systems, the passage from the lower Khintchine
+inequality at $1$ to higher exponents below $2$ is a special case
+of results of Cadilhac \cite[Theorem~2.6 and Remark~2.7]{Cad}.
+We give a direct matrix argument to track a bound uniform in $q$.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:transfer}]
+The endpoint follows from \eqref{eq:end} and \eqref{eq:equiv}.
+Set $C_0=1/\kappa$. For each tuple $Z$, the functional
+$FX\mapsto\langle Z,X\rangle$ on the image has norm at most
+$C_0H_\infty(Z)$ in $L_1(S_1)$. By Hahn--Banach and duality there
+is a matrix array $Y$ such that
+\[
+ F^*_{\rm av}Y=Z,\qquad \sup_s\|Y_s\|_\infty\le C_0H_\infty(Z),
+ \qquad (F^*_{\rm av}Y)_i=M^{-1}\sum_s\overline{F_{si}}Y_s .
+\]
+The choice of lift need not depend linearly on $Z$.
+
+Let $1<q<2$ and $p=q/(q-1)$. For $A=A_Z$ and $B=B_Z$ put
+$P_j=\ind_{(2^{j-1},2^j]}(A)$ and
+$Q_j=\ind_{(2^{j-1},2^j]}(B)$ for integers $j$.
+Use subscripts $\le j$ and $<j$ to sum the corresponding
+projections. Since $\ker A$ is killed by every $Z_i^*$ and
+$\ker B$ by every $Z_i$,
+\[
+ Z_i=\sum_j (P_jZ_iQ_{\le j}+P_{<j}Z_iQ_j).
+\]
+Only finitely many terms are nonzero. Both tuples at level $j$
+have $H_\infty\le2^j$. Indeed, for either indicated pair $P,Q$
+the row square is at most $PA^2P\le 2^{2j}I$, and the column square
+at most $QB^2Q\le 2^{2j}I$. Lift each tuple by the endpoint property
+and compress the lift by the same $P,Q$ on the left and right.
+Compression commutes with $F^*_{\rm av}$ and preserves the tuple.
+The two lifts at level $j$ have operator norms at most $C_0 2^j$
+and pointwise ranks at most $\rank P_j,\rank Q_j$, respectively.
+
+Their total sum $Y$ lifts $Z$. Let $s=s_l(A\oplus B)$ for
+$1\le l\le d$, with singular values in decreasing order.
+If $s>0$, choose $2^{a-1}<s\le2^a$. At each point the sum of the
+lifts over $j>a$ has rank at most the number of eigenvalues of
+$A\oplus B$ exceeding $2^a$, hence less than $l$.
+The rest has norm at most $2C_0\sum_{j\le a}2^j=4C_0 2^a\le8C_0s$.
+Thus $s_l(Y_t)\le8C_0s$ by the min--max principle. If $s=0$,
+the whole lift has rank less than $l$, giving the same inequality.
+It follows that
+\[
+ \|Y_t\|_p\le8C_0(\|A\|_p^p+\|B\|_p^p)^{1/p}
+ \le8\,2^{1/p}C_0H_p(Z)
+\]
+at every point. Hence
+\[
+ |\langle Z,X\rangle|=|\E_t\Tr Y_t^*(FX)_t|
+ \le8\,2^{1/p}C_0H_p(Z)\|FX\|_{L_q(S_q)}.
+\]
+Taking the supremum over $H_p(Z)\le1$ proves the inverse bound.
+\end{proof}
+
+\section{The dimension estimate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix an integer $r>3\alpha/(1-\alpha)$, put
+$\beta=1-\alpha(1+3/r)>0$ and take $k=\lfloor n^\alpha\rfloor$.
+The number $M$ in Proposition~\ref{prop:array} satisfies
+\[
+ M\le D_* k^{1+3/r}\log(2k)^{r+1},\qquad
+ D_*=64(r+1)D_{r,\eps}^{\,r+1}.
+\]
+All logarithms are natural. Set
+\[
+ T=\log2+\frac{2(r+1)}{e\beta},\qquad
+ N_\alpha=\max\big(1,\lceil (D_* T^{r+1})^{2/\beta}\rceil\big).
+\]
+Since $\log(2k)\le T n^{\beta/(2(r+1))}$, we have $M\le n$
+for $n\ge N_\alpha$. Apply Proposition~\ref{prop:transfer} with
+$c=h_r$ from \eqref{eq:h} and extend by zero to $\ell_q^n$.
+Extension by zero is a complete isometry by the diagonal norm test.
+
+For $n<N_\alpha$, use the first $k$ coordinates followed by zeros.
+For all square matrix tuples,
+\[
+ k^{1/q-1}K_q(X)\le\left(\sum_i\|X_i\|_q^q\right)^{1/q}
+ \le k^{1/q}K_q(X).
+\]
+Indeed $K_q(X)\le\sum_i\|X_i\|_q$ by summing the single-coordinate
+tuples. Conversely each $\|X_i\|_q$ is at most $K_q(X)$ by
+compressing the block row and column in any decomposition.
+By \eqref{eq:equiv} this gives distortion at most $2k$.
+Thus, with $\kappa$ as in Proposition~\ref{prop:transfer} for
+$c=h_r$, one may take
+\[
+ C_\alpha=\max\{2N_\alpha,32/\kappa\}.
+\]
+The same scalar array, up to overall normalization, works at all
+matrix levels and all the stated exponents $q$.
+\end{proof}
+
+The number of layers depends on $\alpha$. Neither the sample
+bound nor the distortion is uniform as $\alpha$ increases to one.
+The existence of any fixed positive proportion of the ambient
+dimension with uniformly bounded complete distortion, and the
+optimal order for a specified distortion, remain unresolved by
+this construction.
+
+\paragraph{AI disclosure and formal verification.}
+Siyuan Li set the research goals and acceptance criteria.
+OpenAI's Codex, using GPT models, developed the arguments,
+drafted the manuscript, wrote the Lean code and performed internal
+checks. The accompanying Lean~4 development concerns finite matrix
+estimates in Section~\ref{sec:array}, including the local trace
+test of Lemma~\ref{lem:small} (\texttt{Pisier.detect\_small}),
+the product cutoff of Lemma~\ref{lem:product} and the sparse
+mixing estimate of Lemma~\ref{lem:large}
+(\texttt{Pisier.sparse\_step}).
+The complete embedding theorem and
+its operator space identifications are proved here on paper.
+No formal verification of the full theorem is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{Cad}
+L.~Cadilhac, \emph{Noncommutative Khintchine inequalities in
+interpolation spaces of $L_p$-spaces}, Adv. Math. \textbf{352}
+(2019), 265--296. Numbering as in
+\href{https://arxiv.org/abs/1809.06091v2}{arXiv:1809.06091v2}.
+
+\bibitem{CDG}
+J.~A.~Ch\'avez-Dom\'inguez, V.~Dimant and D.~Galicer,
+\emph{Operator space tensor norms}, manuscript, 15 May 2025,
+\href{https://math.ou.edu/~jachavezd/promotion_materials/pdfs/book.pdf}
+{available from the first author's webpage}.
+
+\bibitem{HM}
+U.~Haagerup and M.~Musat, \emph{On the best constants in
+noncommutative Khintchine-type inequalities}, J. Funct. Anal.
+\textbf{250} (2007), 588--624. Numbering as in
+\href{https://arxiv.org/abs/math/0611160v3}{arXiv:math/0611160v3}.
+
+\bibitem{H}
+A.~Harcharras, \emph{Fourier analysis, Schur multipliers on $S^p$
+and non-commutative $\Lambda(p)$-sets}, Studia Math. \textbf{137}
+(1999), 203--260.
+
+\bibitem{Book}
+G.~Pisier, \emph{Introduction to Operator Space Theory},
+London Mathematical Society Lecture Note Series, vol.~294,
+Cambridge University Press, 2003.
+
+\bibitem{P}
+G.~Pisier, \emph{Remarks on the non-commutative Khintchine
+inequalities for $0<p<2$}, J. Funct. Anal. \textbf{256}
+(2009), 4128--4161.
+Pagination and numbering refer to
+\href{https://arxiv.org/abs/0810.5705v2}{arXiv:0810.5705v2}.
+
+\bibitem{P14}
+G.~Pisier, \emph{Martingale inequalities and operator space
+structures on $L_p$}, Doc. Math. \textbf{19} (2014), 1367--1442.
+\end{thebibliography}
+\end{document}
