@@ -1,30 +1,48 @@
-# Deterministic matrix estimates for the power-exponent construction
+# Deterministic assembly of one normalized matrix
 
-The main result of this Lean project is [trajectory_average](Pisier/Average.lean). For a fixed chain of scalar layers satisfying the incidence and Bessel bounds, it gives a dimension-independent lower bound for the average of their trace tests on every admissible trajectory. The input is a family satisfying the recursion. Starting from the initial tuple, its values up to layer $r$ are obtained by applying the prescribed transition maps in succession. The output spaces and the coefficients of the tests are fixed before choosing the tuple.
+The entry [Frame.lean](Frame.lean) audits a separate extension of the matrix estimates in [Pisier.lean](Pisier.lean). It includes their sources. The main theorem [Pisier.equationR_of_scalar](Frame/Equation.lean) is a conditional version of the array proposition in Section 3 of the accompanying paper. It takes the scalar systems of Section 2 as input. Their existence remains to be formalized.
 
-## Reproduce the checks
+## Statement and scope
 
-The project uses [Lean 4.33.1](lean-toolchain), [Mathlib at a fixed revision](lakefile.toml) and the transitive dependency revisions in [lake-manifest.json](lake-manifest.json). With elan and the standard Lake tooling installed, run the following commands in this directory. The first build may download the compiler, dependencies and the Mathlib cache.
+Fix integers $k,r\ge1$. Write $b=\lceil k^{1/r}\rceil$. The assumption [ScalarInput](Frame/Array.lean) supplies a single positive integer $C\le D_0\log(2k)$ and a [scalar system](Frame/Result.lean) for every $0\le t\le r$, with $N_t=kC^t$. In the Lean statement the name of the real parameter $D_0$ is `D`. To deduce a uniform asymptotic bound for fixed $r$, this parameter must be chosen independently of $k$.
+
+Each system is a complex $N_{t+1}\times N_t$ matrix $U$ with [ScalarBounds](Frame/Scalar.lean). Its rows have exactly $b$ nonzero entries, each of modulus $1/\sqrt b$. For the entrywise matrix $P_{ji}=|U_{ji}|^2$, the column condition preserves means and the squared norm on mean-zero vectors is at most $(1+\varepsilon)/b$. The squared norm of $Uf$ lies between $\|f\|_2^2/2$ and $2\|f\|_2^2$. These norms use uniform probability on each index set. Only scalar vectors are tested in these hypotheses. The real signed systems in the paper are a special case of the permitted phases.
+
+For example, take $k=r=b=2$, $C=D_0=1$ and the normalized two-by-two Hadamard matrix at each layer. Then $P$ averages both coordinates, and $U$ preserves the mean square norm. A nonzero rectangular test tuple consists of the two $2\times 3$ matrix units $E_{11},E_{22}$. This example checks consistency of the assumptions only.
+
+Under these assumptions the theorem produces one matrix $F\in\mathbb C^{M\times k}$ with $F^*F=MI$,
+$$
+ 0<M\le 64(r+1)k^{1+3/r}[D_0\log(2k)]^{r+1}.
+$$
+For this same $F$, all positive finite matrix dimensions $d,e$, and all complex $d\times e$ tuples $X=(X_i)_{i=1}^k$, it proves
+$$
+ \Big(\sum_i X_iX_i^*\Big)^{1/2}=I_d,\qquad
+ \Big(\sum_i X_i^*X_i\Big)^{1/2}\le I_e
+ \quad\Longrightarrow\quad
+ \frac1M\sum_s\operatorname{Tr}\left|\sum_i F_{si}X_i\right|\ge h_r d .
+$$
+Here $|Z|=(Z^*Z)^{1/2}$, and the trace is the ordinary trace, evaluated in Lean by its real part on a positive matrix. The [closed expression](Frame/Result.lean) for $h_r$ is $\sigma^4/(\sqrt{r+1}\sqrt{J\Gamma})$, where $\Gamma=2^r$, $\sigma=1/(100\Gamma^3\sqrt{r+1})$, $\varepsilon=\sigma^4/(2\Gamma)$ and $J=2[\Gamma^2+(1+\varepsilon)(2\Gamma/\sigma^2)^2\Gamma]$. See the [parameter definitions](Pisier/Parameters.lean) and [positivity proof](Frame/Statement.lean).
+
+## Proof map
+
+1. [Support](Frame/Support.lean) and [Layer](Frame/Layer.lean) convert the scalar hypotheses into the regular incidence and phase data of [Trajectory](Pisier/Trajectory.lean).
+2. [Basic](Frame/Basic.lean), [Represent](Frame/Represent.lean) and [Weights](Frame/Weights.lean) give a scalar matrix $R$ of replicated tests. Each test row at depth $t$ occurs $C^{r-t}$ times. Thus each depth receives weight $1/(r+1)$ and $M=8b^3(r+1)kC^{r+1}$.
+3. [StackEnergy](Frame/StackEnergy.lean) and [Gram](Frame/Gram.lean) bound $R^*R$ between $M/(k(r+1))$ and $M\Gamma/k$ times the identity. [Normalize](Frame/Normalize.lean) and [Assembly](Frame/Assembly.lean) use $T=\sqrt{M/(r+1)}(R^*R)^{-1/2}$ and $F=\sqrt{r+1}\,RT$. This absorbs the paper's factor $\sqrt k$ into the normalization.
+4. [Input](Frame/Input.lean) proves the two initial variance bounds and the energy lower bound for $TX$. [Trace](Frame/Trace.lean) applies [trajectory_average](Pisier/Average.lean) and the common scaling $\sqrt{r+1}$ to obtain $h_r$. [Reindex](Frame/Reindex.lean) transfers the result to consecutive finite indices. [Size](Frame/Size.lean) proves the ceiling and sample bounds. [Equation](Frame/Equation.lean) converts the square-root hypotheses and identifies the rectangular trace with $\operatorname{Tr}|Z|$.
+5. For the exact row count with arbitrary positive $b,C$ satisfying $k\le b^r$, use [frame_from_scalar](Frame/Result.lean) and [FlatFrame.equationR](Frame/Equation.lean). This version requires the scalar matrices but no logarithmic estimate on $C$.
+
+The project leaves the probabilistic construction of the scalar systems, the transfer to operator spaces, and the final dimension theorem outside its scope. It makes no assertion settling the linear proportion question.
+
+## Rebuild
+
+Use Lean 4.33.1 and the pinned Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`. In a clean copy of this directory, with Elan and Git available, run
 
 ```sh
-sha256sum -c Local.sha256
-sha256sum -c Trajectory.sha256
+sha256sum -c Frame.sha256
 lake exe cache get
-lake build Pisier
+lake build Frame
+lake env lean Frame.lean
 lake env lean Pisier.lean
 ```
 
-[Local.sha256](Local.sha256) covers the 23 local-estimate modules and three project configuration files. [Trajectory.sha256](Trajectory.sha256) authenticates that list, the ten additional Lean files including the entry point, and this guide. Checksums are for the original file bytes. [Pisier.lean](Pisier.lean) requests the five main statements and prints axiom dependencies for 30 results. The expected dependencies are `propext`, `Classical.choice` and `Quot.sound`.
-
-## What is proved
-
-For a rectangular complex matrix $X$ with row dimension $D$, [hs](Pisier/Basic.lean) is $\operatorname{Re}\operatorname{Tr}(XX^*)$, the **square** of the Hilbert–Schmidt norm. [nuclear](Pisier/Nuclear.lean) is the sum of the square roots of the eigenvalues of $XX^*$. Its equality to the real trace of the positive square root is proved. [energy](Pisier/Metric.lean) divides the sum of the squared norms by the number of points and by $D$. The same row dimension normalizes both left and right Grams. All matrix inequalities are in the positive semidefinite order. In all statements about normalized averages, the row dimension and all numbers of input and output points are positive.
-
-* [Incidence](Pisier/Incidence.lean) records row size $b$, common column degree $d$ and a mean-zero bound on **unnormalized** row sums. In counting measure the squared bound is $d(1+\varepsilon)$. The degree identity is $dN=Mb$ for $N$ input and $M$ output points. [Bessel](Pisier/Bessel.lean) records the scalar lower and upper mean-square bounds $1/2$ and $2$ for the signed sums divided by $\sqrt b$. They are lifted to matrices in the same module.
-* [sparse_step](Pisier/Step.lean) takes input with both variances at most $\Gamma\ge0$ and singular values in $\{0\}\cup[L,H]$, with $0<L$ and $0\le H$. For arbitrary unit phases it constructs approximants with upper singular cutoff $2H/\sqrt b$ and normalized squared error at most $4(\varepsilon\Gamma+b(\Gamma/L)^2)$. The proof uses [balanced factors](Pisier/Factors.lean), [off-diagonal Gram blocks](Pisier/Pack.lean), a [projection estimate](Pisier/Gram.lean) and [spectral truncation](Pisier/Cut.lean).
-* [fourth_test](Pisier/Fourth.lean) and [detect_small](Pisier/Detect.lean) use the actual [cyclic characters](Pisier/Characters.lean) on $8b^3$ points and the [Sidon identity](Pisier/Sidon.lean). For a component $Y$ with normalized squared energy at least $\rho\ge0$, both variances bounded by $\Gamma$, cutoff $L$ and $\operatorname{Re}\operatorname{Tr}(Y_iX_i^*)\ge\operatorname{Tr}(Y_iY_i^*)$, the mean trace norm of the test on $X$, divided by $D$, is at least $\rho^2/\sqrt{\Gamma J}$ whenever the denominator is positive. Here $X$ also has both variances bounded by $\Gamma$ and $J=2(\Gamma^2+(1+\varepsilon)L^2\Gamma/b)$. The formal inequality is cross-multiplied.
-* [spectral_split](Pisier/Split.lean) constructs the components used by [Layer.advance](Pisier/Advance.lean). It proves the two Gram comparisons, the pairing estimate, the spectral window, vanishing of the large part at the last cutoff, and an error bound relative to every feasible competitor. This step supplies the local hypotheses during iteration.
-* [trajectory](Pisier/Trajectory.lean) uses the explicit [parameters](Pisier/Parameters.lean) for positive integers $r,b$ with $k\le b^r$, where $k$ is the initial number of points. It assumes both initial variances are at most one and the initial normalized squared energy is at least $1/((r+1)\Gamma)$, where $\Gamma=2^r$. The matrix-valued arrays follow the prescribed scalar transitions. If a test fails to detect energy $\sigma^2$, the next approximation has root-mean-square error at most $2a+4\sigma$ given previous error $a$. The last cutoff forces one test to succeed.
-* [trajectory_average](Pisier/Average.lean) concludes that the equally weighted average over the $r+1$ fixed tests is at least $\sigma^4/((r+1)\sqrt{\Gamma J})$ before the common scalar factor $\sqrt{r+1}$ used in the paper. Multiplying that bound by $\sqrt{r+1}$ gives $h_r=\sigma^4/(\sqrt{r+1}\sqrt{\Gamma J})$. This last rescaling belongs to the frame normalization in the paper.
-
-The chain and initial bounds are hypotheses of the formal results. The [paper](../main.tex) supplies the scalar convolution construction, normalization of the frame, sample count, passage to the natural operator spaces and the dimension theorem. These parts remain outside this Lean project. No claim of linear dimension follows from these estimates.
+The cache command fetches third-party build artifacts and can be omitted if those dependencies are built from source. The two entry files request axiom reports for 23 extension declarations and 30 earlier declarations. The allowed dependencies are `propext`, `Classical.choice` and `Quot.sound`. The [manifest](Frame.sha256) covers all Lean sources, project configuration, dependency lock, toolchain pin and this document.
