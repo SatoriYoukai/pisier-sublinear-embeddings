@@ -1,6 +1,6 @@
 name = "pisier"
 version = "0.1.0"
-defaultTargets = ["Frame"]
+defaultTargets = ["Scalar"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,6 @@ name = "Pisier"
 
 [[lean_lib]]
 name = "Frame"
+
+[[lean_lib]]
+name = "Scalar"

@@ -20,57 +20,56 @@ pdflatex -halt-on-error main.tex
 
 The checksum for the supplied PDF applies to the distributed file. Rebuilding may change its metadata.
 
-## Scope of formal verification
+## What Lean proves
 
-The [Lean project](lean/README.md) proves the deterministic implication from the [scalar hypotheses](lean/Frame/Scalar.lean) of Section 2 to the normalized array of Section 3. The main statement is [Pisier.equationR_of_scalar](lean/Frame/Equation.lean). The [input](lean/Frame/Array.lean) supplies a positive integer $C\le D_0\log(2k)$ and one scalar matrix at each depth. For a uniform bound in $k$, the paper supplies $D_0$ depending only on the chosen layer parameters.
-
-For $k,r\ge 1$ and $b=\lceil k^{1/r}\rceil$, the formalization constructs one $M\times k$ complex matrix $F$ satisfying $F^*F=MI$ and proves the bound
+The main formal result is [`Pisier.equationR_eventually`](lean/Scalar/Equation.lean). For each fixed integer $r\ge3$ there are constants $h_r>0$, $D>0$ and an integer $K>0$ such that for every integer $k\ge K$ there is one complex $M\times k$ matrix $F$ with
 $$
- M \le 64(r+1) k^{1+3/r} [D_0\log(2k)]^{r+1}.
+ F^*F=MI_k,\qquad 0<M\le64(r+1)k^{1+3/r}[D\log(2k)]^{r+1}.
 $$
-The same $F$ satisfies equation (R) for every pair of positive rectangular dimensions and every tuple obeying the two square-root conditions in that equation. The constant $h_r>0$ depends only on $r$. The trace in (R) is the ordinary trace. In the intermediate estimates the normalization divides by the row dimension of the input matrices for both left and right Gram matrices.
+For this same $F$, every pair of positive dimensions $d,e$ and every tuple of $k$ complex $d\times e$ matrices satisfy the implication
+$$
+ \left(\sum_i X_i X_i^*\right)^{1/2}=I_d,\quad
+ \left(\sum_i X_i^*X_i\right)^{1/2}\le I_e
+ \quad\Longrightarrow\quad
+ \frac{1}{M}\sum_s\operatorname{Tr}\left|\sum_i F_{si}X_i\right|\ge h_r d .
+$$
+This is equation (R) in the paper. The trace is the ordinary trace and $|Z|=(Z^*Z)^{1/2}$. The constants are fixed before choosing $k$, and the matrix is fixed before choosing $d,e$ and the tuple.
 
-| Estimate | Lean statement |
+Lean now proves the existence of the scalar systems required by the [deterministic frame theorem](lean/Frame/Equation.lean) in this range. The proof samples with replacement, then selects masks with distinct positions while meeting all the Fourier estimates. The paper uses sampling without replacement and proves a wider statement in Section 2. The [formal proof guide](lean/README.md) explains the difference and records the constants.
+
+The formal result covers $r\ge3$ and sufficiently large $k$. It does not establish the full range of the scalar lemma, the remaining small widths, the operator-space transfer in Section 4, or the final embedding theorem. The paper and its LaTeX source are unchanged.
+
+| Step | Lean statement |
 | --- | --- |
-| Regular incidence and the estimate for off-diagonal overlaps | [Pisier.Incidence.overlap](lean/Pisier/Incidence.lean) |
-| Approximation of a rectangular product using two Gram errors | [Pisier.clip_product](lean/Pisier/Clip.lean) |
-| Sparse mixing for the large singular values | [Pisier.sparse_step](lean/Pisier/Step.lean) |
-| Fourth moment of the local character test | [Pisier.fourth_test](lean/Pisier/Fourth.lean) |
-| Trace-norm detection from the energy of a bounded component | [Pisier.detect_small](lean/Pisier/Detect.lean) |
-| Existence of a layer with a large mean trace norm | [Pisier.trajectory](lean/Pisier/Trajectory.lean) |
-| Average over all the predetermined layers | [Pisier.trajectory_average](lean/Pisier/Average.lean) |
-| Conversion of the scalar hypotheses into layers | [Pisier.ScalarBounds.toLayer](lean/Frame/Layer.lean) |
-| Row replication and equal total weight | [Pisier.samples_mean](lean/Frame/Weights.lean) |
-| Normalization by the inverse square root of the Gram matrix | [Pisier.normalize_stack](lean/Frame/Assembly.lean) |
-| Exact row count and a single frame for all dimensions | [Pisier.frame_from_scalar](lean/Frame/Result.lean) |
-| Sample bound and equation (R) | [Pisier.equationR_of_scalar](lean/Frame/Equation.lean) |
-
-For the large singular values the hypotheses include a regular incidence system with the stated scalar mixing estimate, the two variance bounds and a spectral window. The conclusion allows arbitrary unit phases. For the local trace test, the component satisfies a pointwise upper bound and an inner product inequality with the original tuple. The formal [nuclear norm](lean/Pisier/Nuclear.lean) is a sum of square roots of eigenvalues, with a proof of its equality to the trace of the positive square root.
-
-For the iteration, fix positive integers $r,b$ with $k\le b^r$ and use the [parameters](lean/Pisier/Parameters.lean) of Section 3. Each [layer](lean/Pisier/Advance.lean) has regular incidence, the scalar mixing bound on mean-zero functions and both scalar mean-square bounds of Section 2. The initial tuple has both variances at most one and normalized squared Hilbert–Schmidt norm at least $1/((r+1)\Gamma)$. Along the prescribed recursion, at least one of the $r+1$ tests has mean trace norm at least $\sigma^4/\sqrt{\Gamma J}$ after division by the row dimension. Averaging the tests gives a lower bound of $\sigma^4/((r+1)\sqrt{\Gamma J})$ before the common factor $\sqrt{r+1}$ in the paper.
-
-The extension also proves that the normalized change of coordinates gives the required initial tuple. Replicating each row of the test at depth $t$ exactly $C^{r-t}$ times gives $M=8b^3(r+1)kC^{r+1}$. The common scaling converts the mean bound into $h_r=\sigma^4/(\sqrt{r+1}\sqrt{\Gamma J})$.
-
-The existence proof for the scalar convolution systems, the transfer to operator spaces and the final dimension theorem remain on paper. The formal result is conditional on the scalar input. The paper and its LaTeX source are unchanged in this extension.
+| Exponential moment of the normalized squared sum | [`Pisier.Scalar.walk`](lean/Scalar/Walk.lean) |
+| Simultaneous selection with no repeated positions | [`Pisier.Scalar.samples_exist`](lean/Scalar/Sampling.lean) |
+| Fourier estimates for the signed convolution and the squared moduli | [`Pisier.Scalar.scalar_bounds`](lean/Scalar/Bounds.lean) |
+| Scalar systems for every required depth | [`Pisier.scalarInput_eventually`](lean/Scalar/Existence.lean) |
+| Sparse mixing and local trace detection | [`Pisier.sparse_step`](lean/Pisier/Step.lean), [`Pisier.detect_small`](lean/Pisier/Detect.lean) |
+| Equal-weight average of all predetermined tests | [`Pisier.trajectory_average`](lean/Pisier/Average.lean) |
+| Normalization of the replicated tests | [`Pisier.normalize_stack`](lean/Frame/Assembly.lean) |
+| Sample count and rectangular estimate from the scalar hypotheses | [`Pisier.equationR_of_scalar`](lean/Frame/Equation.lean) |
+| Unconditional rectangular estimate for fixed $r\ge3$ and large $k$ | [`Pisier.equationR_eventually`](lean/Scalar/Equation.lean) |
 
 ## Reproducing the Lean checks
 
-The [toolchain](lean/lean-toolchain) specifies Lean 4.33.1. The [package configuration](lean/lakefile.toml) pins Mathlib to revision 0df444a360eaa60ab8c11dca51a86af692955474, and the [manifest](lean/lake-manifest.json) records dependency revisions. A fresh installation requires network access to fetch dependencies.
+The [toolchain](lean/lean-toolchain) specifies Lean 4.33.1. The [package configuration](lean/lakefile.toml) pins Mathlib to revision `0df444a360eaa60ab8c11dca51a86af692955474`, and the [dependency lock](lean/lake-manifest.json) records all dependency revisions. The three libraries share one project. A fresh installation requires network access to fetch dependencies.
 
-With Lean managed by elan, run the following commands from this directory.
+In a clean checkout, with Elan, Git and `sha256sum` available, run these commands from the repository root before rebuilding the PDF.
 
 ~~~sh
+sha256sum -c SHA256SUMS
 cd lean
-sha256sum -c Frame.sha256
+sha256sum -c Scalar.sha256
 lake exe cache get
-lake build Frame
+lake build Scalar
+lake env lean Scalar.lean
 lake env lean Frame.lean
 lake env lean Pisier.lean
 ~~~
 
-The [frame entry point](lean/Frame.lean) and [matrix estimates entry point](lean/Pisier.lean) print axiom dependencies for 23 and 30 declarations respectively. The only expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+The [scalar](lean/Scalar.lean), [frame](lean/Frame.lean) and [matrix](lean/Pisier.lean) entry points print axiom dependencies for 24, 23 and 30 declarations respectively. The only expected axioms are `propext`, `Classical.choice` and `Quot.sound`. The [Lean checksum list](lean/Scalar.sha256) covers all 71 Lean source files, project configuration, toolchain, dependency lock and proof guide.
 
 ## Disclosure
 
 Siyuan Li set the research goals and acceptance criteria. OpenAI's Codex, using GPT models, developed the arguments, drafted the text, wrote the Lean code and performed internal checks. No independent human peer review is claimed.
-
