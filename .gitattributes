@@ -1,4 +1,4 @@
-# Preserve the bytes checked by SHA256SUMS and lean/Scalar.sha256.
+# Preserve the bytes checked by SHA256SUMS and lean/Transfer.sha256.
 * -text
 *.pdf binary
 *.lean linguist-language=Lean

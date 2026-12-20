@@ -22,53 +22,67 @@ The checksum for the supplied PDF applies to the distributed file. Rebuilding ma
 
 ## What Lean proves
 
-The main formal result is [`Pisier.equationR_eventually`](lean/Scalar/Equation.lean). For each fixed integer $r\ge3$ there are constants $h_r>0$, $D>0$ and an integer $K>0$ such that for every integer $k\ge K$ there is one complex $M\times k$ matrix $F$ with
-$$
- F^*F=MI_k,\qquad 0<M\le64(r+1)k^{1+3/r}[D\log(2k)]^{r+1}.
-$$
-For this same $F$, every pair of positive dimensions $d,e$ and every tuple of $k$ complex $d\times e$ matrices satisfy the implication
-$$
- \left(\sum_i X_i X_i^*\right)^{1/2}=I_d,\quad
- \left(\sum_i X_i^*X_i\right)^{1/2}\le I_e
- \quad\Longrightarrow\quad
- \frac{1}{M}\sum_s\operatorname{Tr}\left|\sum_i F_{si}X_i\right|\ge h_r d .
-$$
-This is equation (R) in the paper. The trace is the ordinary trace and $|Z|=(Z^*Z)^{1/2}$. The constants are fixed before choosing $k$, and the matrix is fixed before choosing $d,e$ and the tuple.
+[The finite-matrix theorem](lean/Transfer/Theorem.lean), `Pisier.Transfer.sublinear_embedding`, gives a real constant $C_\alpha\ge1$ for each $0<\alpha<1$. For every positive integer $n$, set $k=\lfloor n^\alpha\rfloor$. Then $1\le k\le n$, and one complex $n\times k$ matrix $F$ with $F^*F=nI_k$ works for all $1\le q<2$. For each such $q$, the complex linear map $T_q=n^{-1/q}F$ is injective and its image has complex dimension $k$.
 
-Lean now proves the existence of the scalar systems required by the [deterministic frame theorem](lean/Frame/Equation.lean) in this range. The proof samples with replacement, then selects masks with distinct positions while meeting all the Fourier estimates. The paper uses sampling without replacement and proves a wider statement in Section 2. The [formal proof guide](lean/README.md) explains the difference and records the constants.
+Let $d\ge1$ be arbitrary and $X=(X_i)_{i=1}^k$ any tuple of complex $d\times d$ matrices. Write
+$$
+ A_X=\left(\sum_i X_i X_i^*\right)^{1/2},\qquad
+ B_X=\left(\sum_i X_i^* X_i\right)^{1/2}.
+$$
+Use the ordinary trace for $\|D\|_{S_q}=(\operatorname{Tr}[(DD^*)^{q/2}])^{1/q}$ and counting measure on the $n$ output coordinates. Define
+$$
+ K_q(X)=\inf_{V+W=X}\left(\|A_V\|_{S_q}+\|B_W\|_{S_q}\right),
+ \qquad
+ N_q(T_q,X)=\left(\sum_{s=1}^n\left\|\sum_i (T_q)_{si}X_i\right\|_{S_q}^q\right)^{1/q}.
+$$
+The two formalized estimates are
+$$
+ \boxed{K_q(X)\le C_\alpha N_q(T_q,X),\qquad N_q(T_q,X)\le2K_q(X).}
+$$
+The same $C_\alpha$ works for every $n,q,d,X$. The [entrywise identity](lean/Transfer/Theorem.lean) connects the matrix action to the scalar map. The [formal proof guide](lean/README.md) records the trace conventions, the construction and the proof.
 
-The formal result covers $r\ge3$ and sufficiently large $k$. It does not establish the full range of the scalar lemma, the remaining small widths, the operator-space transfer in Section 4, or the final embedding theorem. The paper and its LaTeX source are unchanged.
+### Parameters and construction
 
-| Step | Lean statement |
-| --- | --- |
-| Exponential moment of the normalized squared sum | [`Pisier.Scalar.walk`](lean/Scalar/Walk.lean) |
-| Simultaneous selection with no repeated positions | [`Pisier.Scalar.samples_exist`](lean/Scalar/Sampling.lean) |
-| Fourier estimates for the signed convolution and the squared moduli | [`Pisier.Scalar.scalar_bounds`](lean/Scalar/Bounds.lean) |
-| Scalar systems for every required depth | [`Pisier.scalarInput_eventually`](lean/Scalar/Existence.lean) |
-| Sparse mixing and local trace detection | [`Pisier.sparse_step`](lean/Pisier/Step.lean), [`Pisier.detect_small`](lean/Pisier/Detect.lean) |
-| Equal-weight average of all predetermined tests | [`Pisier.trajectory_average`](lean/Pisier/Average.lean) |
-| Normalization of the replicated tests | [`Pisier.normalize_stack`](lean/Frame/Assembly.lean) |
-| Sample count and rectangular estimate from the scalar hypotheses | [`Pisier.equationR_of_scalar`](lean/Frame/Equation.lean) |
-| Unconditional rectangular estimate for fixed $r\ge3$ and large $k$ | [`Pisier.equationR_eventually`](lean/Scalar/Equation.lean) |
+Choose an integer $r\ge3$ with $\alpha(1+3/r)<1$. The [array theorem](lean/Scalar/Equation.lean) fixes $h_r,D>0$ and an integer $K>0$ before choosing $k$. For $k\ge K$ it supplies a normalized array with $M$ rows satisfying equation (R) at every rectangular size with constant $h_r$, where
+$$
+ 0<M\le64(r+1)k^{1+3/r}[D\log(2k)]^{r+1}.
+$$
+The [sampling proof](lean/Scalar/Sampling.lean) uses replacement and selects masks without repeated positions. Section 2 of the paper samples without replacement and covers a wider parameter range.
+
+Choose a positive integer [threshold](lean/Transfer/PowerSize.lean) $n_0$ so that $k\ge K$ and this upper bound is at most $n$ for every $n\ge n_0$. For smaller $n$, start from [the coordinate array](lean/Transfer/Coordinate.lean) $\sqrt{k}I_k$. In both cases [repeat each row](lean/Transfer/Padding.lean) $\lfloor n/M\rfloor$ times, append zero rows and scale to get $F^*F=nI_k$. The [uniform constant in (R)](lean/Transfer/Dimension.lean) and the [inverse estimate](lean/Transfer/Reverse.lean) use
+$$
+ c=\min\left(1,\frac{h_r}{2},\frac{1}{2\sqrt{n_0}}\right),\qquad
+ L=\frac{16}{c^2},\qquad b=\frac c4,\qquad
+ C_\alpha=8\frac{16L^2}{c^2 b^2}.
+$$
+These choices give existence bounds. The proof does not compute a numerical threshold.
+
+### Relation to Section 4
+
+The formalization uses one [regularized minimizing decomposition](lean/Transfer/Factor.lean). A fixed-weight quadratic problem and compactness produce the two positive factors and a common contractive tuple. The [band estimate](lean/Transfer/Crossing.lean) uses two scalar Young inequalities. [Integrating the singular-value counts](lean/Transfer/LayerCake.lean) in $v=u^q$ and adding the transposed inequality treats $q=1$ and $1<q<2$ together. This bypasses the dyadic lifting of Section 4.3. The [forward proof](lean/Transfer/Forward.lean) gives the factor $2$ above. The paper obtains the sharper factor $1$ for the comparison with $K_q$.
+
+**Boundary of the formal result.** Section 4.1 of the paper uses external results on vector-valued Schatten spaces, complete quotients and subspaces, the Fubini identification and the completely bounded norm test. In particular, it compares $\mathcal E_q(X)=\|X\|_{S_q^d[E_{q,k}]}$ with $K_q(X)$ by $K_q(X)/2\le\mathcal E_q(X)\le K_q(X)$. Those operator-space identifications and the conclusion about complete isomorphisms remain outside the Lean proof. Using the paper's identifications with the formalized inequalities gives forward and inverse completely bounded norm bounds of $4$ and $C_\alpha$, respectively. The [paper](main.pdf) and [LaTeX source](main.tex) are unchanged.
 
 ## Reproducing the Lean checks
 
-The [toolchain](lean/lean-toolchain) specifies Lean 4.33.1. The [package configuration](lean/lakefile.toml) pins Mathlib to revision `0df444a360eaa60ab8c11dca51a86af692955474`, and the [dependency lock](lean/lake-manifest.json) records all dependency revisions. The three libraries share one project. A fresh installation requires network access to fetch dependencies.
+The [toolchain](lean/lean-toolchain) specifies Lean 4.33.1. The [package configuration](lean/lakefile.toml) pins Mathlib to revision `0df444a360eaa60ab8c11dca51a86af692955474`. The [dependency lock](lean/lake-manifest.json) records all dependency revisions. The four libraries share one project. A fresh installation needs network access to fetch dependencies.
 
-In a clean checkout, with Elan, Git and `sha256sum` available, run these commands from the repository root before rebuilding the PDF.
+With Elan, Git and `sha256sum` available, run the following commands from the repository root before rebuilding the PDF.
 
 ~~~sh
 sha256sum -c SHA256SUMS
 cd lean
-sha256sum -c Scalar.sha256
+sha256sum -c Transfer.sha256
 lake exe cache get
-lake build Scalar
+lake build Transfer
+lake env lean Transfer.lean
 lake env lean Scalar.lean
 lake env lean Frame.lean
 lake env lean Pisier.lean
+sha256sum -c Transfer.sha256
 ~~~
 
-The [scalar](lean/Scalar.lean), [frame](lean/Frame.lean) and [matrix](lean/Pisier.lean) entry points print axiom dependencies for 24, 23 and 30 declarations respectively. The only expected axioms are `propext`, `Classical.choice` and `Quot.sound`. The [Lean checksum list](lean/Scalar.sha256) covers all 71 Lean source files, project configuration, toolchain, dependency lock and proof guide.
+The [transfer](lean/Transfer.lean), [scalar](lean/Scalar.lean), [frame](lean/Frame.lean) and [matrix](lean/Pisier.lean) entry points print axiom dependencies for 48, 24, 23 and 30 declarations, respectively. The only expected axioms are `propext`, `Classical.choice` and `Quot.sound`. The [Lean checksums](lean/Transfer.sha256) cover all 110 Lean source files, the project configuration, toolchain, dependency lock and proof guide.
 
 ## Disclosure
 

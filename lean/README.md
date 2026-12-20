@@ -1,50 +1,55 @@
-# One normalized array for all rectangular dimensions
+# The finite-matrix embedding theorem
 
-[`Pisier.equationR_eventually`](Scalar/Equation.lean) proves the finite matrix estimate (R) unconditionally for each fixed integer $r\ge3$ and all sufficiently large widths $k$. It combines a finite sampling argument with the deterministic construction in [`Pisier.equationR_of_scalar`](Frame/Equation.lean).
+[The main theorem](Transfer/Theorem.lean) is `Pisier.Transfer.sublinear_embedding`. Its two inequalities use the row-column functional of Section 4.1 of the paper. This package includes the array construction, the estimates for every finite matrix size, the scaling for counting measure and the exact dimension of the image.
 
-## Quantifiers and normalizations
+## Statement
 
-Given $r\ge3$, there are $D>0$ and an integer $K>0$ such that for every integer $k\ge K$ there exist a positive integer $M$ and one $F\in\mathbb C^{M\times k}$ satisfying
+For every $0<\alpha<1$ there is a real $C\ge1$ such that for each positive integer $n$, writing $k=\lfloor n^\alpha\rfloor$, we have $1\le k\le n$ and there is one $F\in\mathbb C^{n\times k}$ with $F^*F=nI_k$. For every $1\le q<2$ set $T=n^{-1/q}F$. The complex linear map $x\mapsto Tx$ is injective and its range has complex dimension $k$. For every positive integer $d$ and every tuple $X=(X_i)_{i=1}^k$ of complex $d\times d$ matrices, put
 $$
- M\le 64(r+1)k^{1+3/r}[D\log(2k)]^{r+1},\qquad F^*F=MI_k .
+ R(X)=\sum_i X_i X_i^*,\qquad S(X)=\sum_i X_i^* X_i,\qquad
+ m_q(D)=\operatorname{Tr}[(DD^*)^{q/2}].
 $$
-For all positive rectangular dimensions $d,e$ and all $k$-tuples of complex $d\times e$ matrices,
+With ordinary trace and counting measure, define
 $$
- \left(\sum_i X_iX_i^*\right)^{1/2}=I_d,\quad
- \left(\sum_i X_i^*X_i\right)^{1/2}\le I_e
- \quad\Longrightarrow\quad
- \frac{1}{M}\sum_s \operatorname{Tr}\left|\sum_i F_{si}X_i\right|\ge h_r d .
+ K_q(X)=\inf_V\left\{(\operatorname{Tr}[R(V)^{q/2}])^{1/q}
+       +(\operatorname{Tr}[S(X-V)^{q/2}])^{1/q}\right\},\qquad
+ N_q(T,X)=\left(\sum_{s=1}^n m_q\left(\sum_i T_{si}X_i\right)\right)^{1/q}.
 $$
-Here $|Z|=(Z^*Z)^{1/2}$ and $\operatorname{Tr}$ is the ordinary trace, evaluated by its real part on positive matrices. The [lower bound](Frame/Result.lean) $h_r=\sigma^4/(\sqrt{r+1}\sqrt{J\Gamma})$ is [positive](Frame/Statement.lean). Write $\Gamma=2^r$, $\sigma=1/(100\Gamma^3\sqrt{r+1})$, $\varepsilon=\sigma^4/(2\Gamma)$ and $J=2[\Gamma^2+(1+\varepsilon)(2\Gamma/\sigma^2)^2\Gamma]$. See the [parameter definitions](Pisier/Parameters.lean).
+Then
+$$
+ K_q(X)\le C N_q(T,X),\qquad N_q(T,X)\le 2K_q(X).
+$$
+The constant is uniform in $n,q,d,X$. The frame is chosen before $q,d,X$. The [definitions](Transfer/Basic.lean) use the real part of the trace of the continuous functional calculus on positive matrices. [The spectral formula](Transfer/Moments.lean) gives $m_q(D)=\sum_j s_j(D)^q$ and invariance under adjoint. The theorem permits any finite nonempty index type for $d$. [The entrywise identity](Transfer/Theorem.lean) identifies the matrix action with the same complex linear transformation on every entry.
 
-The constants and $K$ are chosen before $k$. The same $F$ serves every pair of dimensions and every tuple. The theorem covers this large-width range of the array proposition in Section 3 of the paper. The extension does not formalize the cases $r=1,2$ or all smaller $k$, the operator-space transfer, or the final embedding theorem. It gives no linear-proportion conclusion.
+**Scope.** The operator-space step is external. Section 4.1 of the paper identifies the vector-valued Schatten norms, compares the quotient norm with $K_q$, and invokes the completely bounded norm test. The Lean project does not formalize these identifications, the operator-space quotient, the completely bounded isomorphism, or the paper's sharper forward constant. It makes no claim about linear dimension growth or optimality.
 
-## Proof of scalar existence
+## Proof and differences from the paper
 
-All averages are finite uniform sums. The proof uses sampling with replacement and excludes collisions during selection. It therefore has a different range and choice of constants from the sampling proof in Section 2 of the paper.
-
-1. For $b=\lceil k^{1/r}\rceil$ and $N=kC^t$, a [sample](Scalar/Basic.lean) consists of $b$ independent pairs in $\mathbb Z/N\mathbb Z\times\{+1,-1\}$. Test the sum of the signed character values at every frequency, and the unsigned sum at every nonzero frequency. The unsigned zero-frequency slot duplicates the signed zero-frequency test. This keeps [every tested summand](Scalar/Trials.lean) centered and of modulus one.
-2. For a centered unit summand $Y$, let $S_n$ be the sum of $n$ independent copies. Put $a_n=1/[16(b+n)]$. The [one-step estimate](Scalar/WalkStep.lean) uses $a_{n+1}+4a_{n+1}^2\le a_n$. After averaging over the new summand, the increase in the exponential moment from $a_n|S_n|^2$ to $a_{n+1}|S_{n+1}|^2$ is bounded by a factor $e^{1/(16b)}$. Thus [`walk`](Scalar/Walk.lean) gives $\mathbb E X=1$ and $\mathbb E e^{X/32}\le e^{1/16}$ for $X=|S_b|^2/b$.
-3. Put $\delta=\min(\varepsilon,1/2)$. A [pointwise exponential bound](Scalar/Tilt.lean) gives positive $t_0,\lambda$, independent of $N,b$, such that $\mathbb E\exp(t_0[s(X-1)-\delta])\le e^{-\lambda}$ for either sign $s$. There are $4N$ tests in total.
-4. Write $g$ for the indicator that all spatial coordinates of a sample are distinct. The [collision bound](Scalar/Collision.lean) gives $\mathbb E g\ge1-b^2/N$. Suppose $\mathbb E g\ge e^{-\lambda/2}$ and $4N<e^{\lambda C/2}$. If all choices of $C$ distinct-coordinate samples failed, the product of their indicators would be bounded pointwise by the sum, over tests, of the products of the associated exponentials. Averaging would give $e^{-\lambda C/2}\le 4N e^{-\lambda C}$. The [selection lemma](Scalar/Choice.lean) and [its application](Scalar/Sampling.lean) therefore produce one choice satisfying all the tests and avoiding all collisions.
-5. [Rounding](Scalar/Rounding.lean) and [Constants](Scalar/Constants.lean) choose $C=\lceil A\log(2k)\rceil$, where $A=2(2r+2)/\lambda$. For sufficiently large $k$, $C\le (A+2)\log(2k)\le(2k)^2$. This makes $4kC^t<e^{\lambda C/2}$ simultaneously for $0\le t\le r$. The restriction $r\ge3$ gives $b^3\le8k$, hence $b^2/N\le 8/b$. Increasing $K$ makes $8/b\le 1-e^{-\lambda/2}$. One value of $C$ works for all depths. The masks may be chosen separately at each depth.
-6. [Convolution](Scalar/Convolution.lean) builds the sparse signed matrix and its squared-modulus matrix. [Fourier orthogonality](Scalar/Parseval.lean) and [multiplier normalization](Scalar/Frequency.lean) give the mean, mixing and two-sided mean-square bounds in [ScalarBounds](Frame/Scalar.lean) via [scalar_bounds](Scalar/Bounds.lean). [Numbering](Scalar/Numbering.lean) transfers them to consecutive finite indices. [scalarInput_eventually](Scalar/Existence.lean) discharges all the scalar existence requirements of the deterministic estimate.
-
-## Deterministic construction
-
-The [trajectory](Pisier/Trajectory.lean) combines [trace detection](Pisier/Detect.lean) and [sparse mixing](Pisier/Step.lean). The [replication scheme](Frame/Weights.lean) uses $C^{r-t}$ copies per row at depth $t$, with $M=8b^3(r+1)kC^{r+1}$ rows in total. For the unscaled test matrix $R$, the [assembly](Frame/Assembly.lean) uses $T=\sqrt{M/(r+1)}(R^*R)^{-1/2}$ and $F=\sqrt{r+1}\,RT$. The [initial bounds](Frame/Input.lean) for $TX$ permit application of [trajectory_average](Pisier/Average.lean). The [trace estimate](Frame/Trace.lean) includes the common scaling $\sqrt{r+1}$ and yields $h_r$.
+1. For fixed $r\ge3$, [the scalar construction](Scalar/Equation.lean) gives (R) with a positive constant $h_r$ and $F^*F=MI_k$ for all sufficiently large $k$, with
+   $$M\le64(r+1)k^{1+3/r}[D\log(2k)]^{r+1}.$$
+   Here $D$ and the threshold precede $k$. The [sampling argument](Scalar/Sampling.lean) takes independent samples with replacement and excludes collisions. [Fourier bounds](Scalar/Bounds.lean) and [the deterministic iteration](Frame/Equation.lean) give the same array for all rectangular dimensions.
+2. [Choose $r$](Transfer/PowerSize.lean) so that $\alpha(1+3/r)<1$. Eventually $M\le n$ at $k=\lfloor n^\alpha\rfloor$. [Repeat](Transfer/Padding.lean) each row $\lfloor n/M\rfloor$ times, append zero rows and multiply by $\sqrt{n/(M\lfloor n/M\rfloor)}$. Below the threshold use the [coordinate array](Transfer/Coordinate.lean) and the same padding procedure. This gives [one constant](Transfer/Dimension.lean) $0<c\le1$ for (R) with $n$ rows, uniformly in $n$.
+3. The [upper bound](Transfer/Forward.lean) follows from the two [Gram identities](Transfer/ActGram.lean), concavity of the trace power and a [block matrix inequality](Transfer/Jensen.lean). The factor two avoids invoking the full Schatten triangle inequality.
+4. For the reverse estimate, split $Z=U+V$ by [minimizing](Transfer/MinimumCost.lean) $\operatorname{Tr}\sqrt{R(U)+tI}+\operatorname{Tr}\sqrt{S(V)+tI}$ with $t>0$. Call the two square roots $A,B$. A [trace inequality](Transfer/QuadRoot.lean) freezes the inverse weights at the minimizer, so this split also minimizes $\operatorname{Tr}(A^{-1}R(U))+\operatorname{Tr}(B^{-1}S(V))$. [Stationarity](Transfer/QuadStationary.lean) yields $X_i=A^{-1}U_i=V_i B^{-1}$. [Compactness](Transfer/Minimum.lean) as $t\downarrow0$ gives a [factorization](Transfer/Factor.lean)
+   $$ Z_i=AX_i+X_iB,\quad A,B\ge0,\quad R(X),S(X)\le I,\quad R(X)A=A,\quad S(X)B=B.$$
+   This one split gives [the bound](Transfer/Split.lean) $K_q(Z)\le m_q(A)^{1/q}+m_q(B)^{1/q}$ for every relevant $q$.
+5. Let $a_D(u)$ count singular values of $D$ strictly greater than $u$. Put $L=16/c^2$, $b=c/4$ and $Y_s=\sum_i F_{si}Z_i$. For each $u>0$ take the [spectral bands](Transfer/Bands.lean) $P=1_{(u,Lu]}(A)$ and $Q=1_{[0,Lu]}(B)$. Apply (R) to the [restriction to the range of $P$](Transfer/Projected.lean). The [Sylvester estimate](Transfer/Sylvester.lean), [compression bound](Transfer/Count.lean) and [two scalar Young inequalities](Transfer/Level.lean) give the [averaged estimate](Transfer/Crossing.lean)
+   $$ a_A(u)-a_A(Lu)\le (4/c^2)a_B(Lu)+(16L^2/c^2)\mathbb E_s a_{Y_s}(bu). $$
+6. [Integrate](Transfer/LayerCake.lean) in $v=u^q$ using finite sums of interval indicators. [Transpose](Transfer/Transpose.lean) to interchange $A$ and $B$ and add the two estimates. This [direct argument](Transfer/Reverse.lean) covers the endpoint and the open interval together, without dyadic lifting. With $W=4(16L^2/c^2)/b^2$, [absorption](Transfer/Absorb.lean) gives the constant $C=2W$. Finally [normalization](Transfer/Normalized.lean) identifies the average over the rows of $F$ with the sum over the rows of $T$.
 
 ## Rebuild
 
-Use Lean 4.33.1 and the pinned Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`. In a clean copy of this directory, with Elan and Git available, run
+Use Lean 4.33.1 with the included toolchain, Lake configuration and dependency lock. Run the following commands from this directory with the Lean toolchain manager and Git available. The cache command downloads prebuilt dependencies.
 
-```sh
-sha256sum -c Scalar.sha256
+~~~sh
+sha256sum -c Transfer.sha256
 lake exe cache get
-lake build Scalar
+lake build Transfer
+lake env lean Transfer.lean
 lake env lean Scalar.lean
 lake env lean Frame.lean
 lake env lean Pisier.lean
-```
+sha256sum -c Transfer.sha256
+~~~
 
-The cache command fetches third-party build artifacts. The [sampling](Scalar.lean), [frame](Frame.lean) and [matrix](Pisier.lean) entry points request axiom reports for 24, 23 and 30 declarations respectively. The permitted dependencies are `propext`, `Classical.choice` and `Quot.sound`. The [checksum list](Scalar.sha256) covers all source files, the project configuration, the dependency lock, the toolchain pin and this document.
+[Transfer.lean](Transfer.lean) prints the definitions, the theorem signatures and 48 axiom reports for the transfer. [Scalar.lean](Scalar.lean), [Frame.lean](Frame.lean) and [Pisier.lean](Pisier.lean) cover the underlying construction. All reported dependencies should lie in the set `propext`, `Classical.choice`, `Quot.sound`. The [checksum file](Transfer.sha256) covers all 110 Lean sources, the configuration, toolchain, dependency lock and this guide.
